@@ -4,7 +4,7 @@ Use this reference to self-host, harden, rolling-upgrade, and monitor **Viaalink
 
 - Architecture & requirements: https://viaalink.com/relay/how-it-works · https://viaalink.com/docs/relay/requirements
 - Live 4-continent benchmarks (`2,160 req/s` & `3,000–4,000` concurrent HTTPS users on a €4.99/mo 4-vCPU VPS): https://viaalink.com/blog/2026-11-30-self-hosting-viaalink-relay-across-five-eu-providers
-- Provider notes (lazy-loaded on demand): [Leaseweb (EU / Global)](providers/leaseweb.md) · [Absolute Hosting (Africa / Johannesburg)](providers/absolute-hosting.md)
+- Provider notes (lazy-loaded on demand): [Leaseweb (EU / Global)](providers/leaseweb.md) · [Absolute Hosting (Africa / Johannesburg)](providers/absolute-hosting.md) · [Oracle Cloud (South America / São Paulo ARM64)](providers/oracle-cloud.md)
 
 ---
 
