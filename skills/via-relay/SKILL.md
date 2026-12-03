@@ -5,7 +5,7 @@ description: Self-host, harden, upgrade, and monitor Viaalink Relay — a self-h
 
 # Viaalink Relay (`via-relay`)
 
-Read `../../references/via-relay.md` before giving deployment, upgrade, or observability instructions. Verify CLI commands with `via help relay`.
+Read `references/via-relay.md` before giving deployment, upgrade, or observability instructions. Verify CLI commands with `via help relay`. Pre-built Grafana dashboard JSON is bundled at `assets/viaalink-relay-fleet.json`.
 
 ## Workflow
 

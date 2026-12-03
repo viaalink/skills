@@ -169,4 +169,4 @@ via expose 14318 relay-otlp   --server <separate-management-relay> --auth=basic
 1. **Prometheus (`>= 2.47` / `3.x`):** Add `--web.enable-otlp-receiver` and promote `service.name`, `service.version`, `service.instance.id`, `host.name`, `cloud.region`, `cloud.provider` under `otlp.promote_resource_attributes`.
 2. **Loki (`>= 3.0`):** Accepts OTLP logs natively at `/otlp/v1/logs` (`limits_config.allow_structured_metadata: true`).
 3. **Authenticated Front Door:** Put Caddy with TLS + Basic/Bearer auth in front of `/v1/metrics` -> `prometheus:9090/api/v1/otlp/v1/metrics` and `/v1/logs` -> `loki:3100/otlp/v1/logs`.
-4. **Dashboard:** Import `docs/grafana/viaalink-relay-fleet.json` from Viaalink Relay docs.
+4. **Dashboard:** Import the bundled `../assets/viaalink-relay-fleet.json` (also available at `docs/grafana/viaalink-relay-fleet.json` in the repo).

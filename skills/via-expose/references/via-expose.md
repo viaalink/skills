@@ -47,4 +47,4 @@ via init --yes
 
 ## When to Switch to `via.yaml`
 
-Switch to `skills/via-setup/SKILL.md` (`via.yaml` + `via net apply --caddy --tunnel`) whenever routing must be version-controlled, shared across a team, or survive restarts across multiple services.
+Switch to the `via-setup` skill (`via.yaml` + `via net apply --caddy --tunnel`) whenever routing must be version-controlled, shared across a team, or survive restarts across multiple services.

@@ -5,7 +5,7 @@ description: Generate or repair durable `via.yaml` and `net.manifest.yaml` netwo
 
 # Viaalink Setup (`via.yaml`)
 
-Read `../../references/via-yaml.md` before editing config files. Always validate against `via schema` and run `via config validate` after changes.
+Read `references/via-yaml.md` before editing config files. Always validate against `via schema` and run `via config validate` after changes.
 
 ## Default Flow
 

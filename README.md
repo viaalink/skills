@@ -15,15 +15,19 @@ Install once so **Claude Code, Antigravity, Codex, Cursor, OpenCode, and Mistral
 | **AI agent automation** | Portable `SKILL.md` pack validated against live CLI & Relay code | Manual docs / brittle prompts |
 
 - **Live multi-provider benchmarks:** [Self-hosting Viaalink Relay across EU & global providers](https://viaalink.com/blog/2026-11-30-self-hosting-viaalink-relay-across-five-eu-providers) (`2,160 req/s` and `3,000–4,000` simultaneous HTTPS users on a €4.99/mo 4-vCPU VPS; `3,000` live WebSockets on a €5 1-vCPU box).
-- **Pre-built Grafana dashboard (14 panels + World Map):** Bundled at [`docs/grafana/viaalink-relay-fleet.json`](docs/grafana/viaalink-relay-fleet.json) — ready for Grafana + Prometheus + Loki over Relay's native OTLP/HTTP exporter.
-- **Live-tested VPS provider guides:** [`references/providers/leaseweb.md`](references/providers/leaseweb.md) (`AMS-01`, 30 TB @ 10 Gbps) · [`references/providers/absolute-hosting.md`](references/providers/absolute-hosting.md) (Johannesburg, South Africa, EPYC Turin Zen 5).
+- **Pre-built Grafana dashboard (14 panels + World Map):** Bundled at [`docs/grafana/viaalink-relay-fleet.json`](docs/grafana/viaalink-relay-fleet.json) and inside `skills/via-relay/assets/viaalink-relay-fleet.json` — ready for Grafana + Prometheus + Loki over Relay's native OTLP/HTTP exporter.
+- **Live-tested VPS provider guides:** [`skills/via-relay/references/providers/leaseweb.md`](skills/via-relay/references/providers/leaseweb.md) (`AMS-01`, 30 TB @ 10 Gbps) · [`skills/via-relay/references/providers/absolute-hosting.md`](skills/via-relay/references/providers/absolute-hosting.md) (Johannesburg, South Africa, EPYC Turin Zen 5).
 
 ## Quick Install
 
-### Via Agent Skills CLI (`skills.sh` — Claude Code, Cursor, Codex, Antigravity, OpenCode)
+### Via Agent Skills CLI (`skills.sh` — 79 supported agents: Claude Code, Cursor, Codex, Antigravity, Copilot, OpenCode, Mistral Vibe, etc.)
 
 ```bash
+# Project-level install
 npx skills add viaalink/skills
+
+# Or global install across all detected agents on your machine
+npx skills add viaalink/skills -g -y
 ```
 
 ### Via Git & Installer Script

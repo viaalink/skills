@@ -1,0 +1,1070 @@
+{
+  "uid": "viaalink-relay-fleet",
+  "title": "Viaalink Relay \u2014 Global Fleet (OTLP)",
+  "tags": [
+    "viaalink",
+    "relay",
+    "otlp",
+    "fleet",
+    "geomap",
+    "mesh"
+  ],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "refresh": "10s",
+  "time": {
+    "from": "now-1h",
+    "to": "now"
+  },
+  "editable": true,
+  "templating": {
+    "list": [
+      {
+        "name": "region",
+        "label": "Region",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": "label_values(viaalink_relay_cpu_percent, cloud_region)",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "host",
+        "label": "Instance",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "prometheus"
+        },
+        "query": "label_values(viaalink_relay_cpu_percent{cloud_region=~\"$region\"}, host_name)",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "log_level",
+        "label": "Log level",
+        "type": "custom",
+        "query": "info,warn,error,audit,unknown",
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        }
+      },
+      {
+        "name": "log_search",
+        "label": "Log search",
+        "type": "textbox",
+        "query": "",
+        "current": {
+          "selected": true,
+          "text": "",
+          "value": ""
+        }
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Reporting Instances",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "count(count by (host_name) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#f73f3f",
+                "value": null
+              },
+              {
+                "color": "#15945D",
+                "value": 1
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Aggregate Live Traffic",
+      "gridPos": {
+        "x": 4,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by (host_name) (last_over_time(viaalink_relay_net_rx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}[45s]))) + sum(max by (host_name) (last_over_time(viaalink_relay_net_tx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Mbits",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#13223A"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Persistent Monthly Transfer",
+      "gridPos": {
+        "x": 9,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by (host_name) (last_over_time(viaalink_relay_month_rx_gb_GB{host_name=~\"$host\", cloud_region=~\"$region\"}[45s]))) + sum(max by (host_name) (last_over_time(viaalink_relay_month_tx_gb_GB{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decgbytes",
+          "decimals": 2,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#15945D"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Active Devices (per node sum)",
+      "gridPos": {
+        "x": 14,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by (host_name) (last_over_time(viaalink_relay_devices_active_ratio{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#13223A"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Active Relay Connections",
+      "gridPos": {
+        "x": 19,
+        "y": 0,
+        "w": 5,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(max by (host_name) (last_over_time(viaalink_relay_connections_active_ratio{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])))"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#15945D"
+          }
+        }
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 20,
+      "type": "geomap",
+      "title": "Global Relay Fleet Map (Live Traffic & CPU by Coordinates)",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 14,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "LAT",
+          "instant": true,
+          "format": "table",
+          "expr": "max by (host_name, cloud_region) (last_over_time(viaalink_relay_geo_lat{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"eu-nl\"}[45s]) * 0 + 52.3676) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"eu-de\"}[45s]) * 0 + 50.1109) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"us-east\"}[45s]) * 0 + 40.7128) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"us-west\"}[45s]) * 0 + 37.3382) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"ap-sg\"}[45s]) * 0 + 1.3521) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"ap-au\"}[45s]) * 0 - 33.8688) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"af-za\"}[45s]) * 0 - 26.2041)"
+        },
+        {
+          "refId": "LON",
+          "instant": true,
+          "format": "table",
+          "expr": "max by (host_name, cloud_region) (last_over_time(viaalink_relay_geo_lon{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"eu-nl\"}[45s]) * 0 + 4.9041) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"eu-de\"}[45s]) * 0 + 8.6821) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"us-east\"}[45s]) * 0 - 74.0060) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"us-west\"}[45s]) * 0 - 121.8863) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"ap-sg\"}[45s]) * 0 + 103.8198) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"ap-au\"}[45s]) * 0 + 151.2093) or max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\", cloud_region=\"af-za\"}[45s]) * 0 + 28.0473)"
+        },
+        {
+          "refId": "MBPS",
+          "instant": true,
+          "format": "table",
+          "expr": "max by (host_name, cloud_region) (last_over_time(viaalink_relay_net_rx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])) + max by (host_name, cloud_region) (last_over_time(viaalink_relay_net_tx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}[45s]))"
+        },
+        {
+          "refId": "CPU",
+          "instant": true,
+          "format": "table",
+          "expr": "max by (host_name, cloud_region) (last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\"}[45s]))"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "host_name",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "host_name",
+                "cloud_region 1",
+                "Value #LAT",
+                "Value #LON",
+                "Value #MBPS",
+                "Value #CPU"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "renameByName": {
+              "host_name": "Instance",
+              "cloud_region 1": "Region",
+              "Value #LAT": "latitude",
+              "Value #LON": "longitude",
+              "Value #MBPS": "Mbps",
+              "Value #CPU": "CPU %"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#15945D",
+                "value": null
+              },
+              {
+                "color": "#13223A",
+                "value": 70
+              },
+              {
+                "color": "#f73f3f",
+                "value": 85
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "view": {
+          "id": "coords",
+          "lat": 20,
+          "lon": 15,
+          "zoom": 1.6
+        },
+        "basemap": {
+          "type": "default",
+          "name": "Layer 0"
+        },
+        "controls": {
+          "showZoom": true,
+          "mouseWheelZoom": true,
+          "showAttribution": true
+        },
+        "tooltip": {
+          "mode": "details"
+        },
+        "layers": [
+          {
+            "type": "markers",
+            "name": "Relay Instances",
+            "location": {
+              "mode": "coords",
+              "latitude": "latitude",
+              "longitude": "longitude"
+            },
+            "config": {
+              "showLegend": false,
+              "style": {
+                "size": {
+                  "field": "Mbps",
+                  "fixed": 8,
+                  "min": 6,
+                  "max": 22
+                },
+                "color": {
+                  "field": "CPU %",
+                  "fixed": "#15945D"
+                },
+                "opacity": 0.9,
+                "symbol": {
+                  "fixed": "img/icons/marker/circle.svg",
+                  "mode": "fixed"
+                },
+                "textConfig": {
+                  "fontSize": 11,
+                  "offsetX": 0,
+                  "offsetY": -14,
+                  "textAlign": "center",
+                  "textBaseline": "bottom"
+                },
+                "text": {
+                  "field": "Instance",
+                  "mode": "field"
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "Server-to-Server Mesh Latency (ms)",
+      "gridPos": {
+        "x": 14,
+        "y": 14,
+        "w": 10,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "RTT",
+          "expr": "viaalink_relay_peer_rtt_ms_milliseconds{host_name=~\"$host\", cloud_region=~\"$region\"}",
+          "legendFormat": "{{host_name}} \u2192 {{peer_host}} ({{peer_region}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ms",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 1.5,
+            "fillOpacity": 6,
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Last *",
+          "sortDesc": false
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "asc"
+        }
+      }
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Live Network Throughput by Instance (Total RX + TX Mbps)",
+      "gridPos": {
+        "x": 0,
+        "y": 14,
+        "w": 14,
+        "h": 9
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "TOTAL",
+          "expr": "max by (host_name, cloud_region) (viaalink_relay_net_rx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}) + max by (host_name, cloud_region) (viaalink_relay_net_tx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"})",
+          "legendFormat": "{{host_name}} ({{cloud_region}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Mbits",
+          "decimals": 1,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 14,
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "table",
+          "placement": "right",
+          "calcs": [
+            "lastNotNull",
+            "max"
+          ],
+          "sortBy": "Max",
+          "sortDesc": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      }
+    },
+    {
+      "id": 7,
+      "type": "bargauge",
+      "title": "Persistent Monthly Transfer by Instance (GB)",
+      "gridPos": {
+        "x": 14,
+        "y": 4,
+        "w": 10,
+        "h": 10
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "sort_desc(max by (host_name, cloud_region) (last_over_time(viaalink_relay_month_rx_gb_GB{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])) + max by (host_name, cloud_region) (last_over_time(viaalink_relay_month_tx_gb_GB{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])))",
+          "legendFormat": "{{host_name}} ({{cloud_region}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "decgbytes",
+          "decimals": 2,
+          "min": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#15945D",
+                "value": null
+              },
+              {
+                "color": "#13223A",
+                "value": 1400
+              },
+              {
+                "color": "#f73f3f",
+                "value": 1600
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "namePlacement": "top",
+        "valueMode": "color",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 12,
+      "type": "table",
+      "title": "Fleet Live Overview (All Instances \u2014 Speed, Quota & Health)",
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 24,
+        "h": 7
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "RX",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_net_rx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        },
+        {
+          "refId": "TX",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_net_tx_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        },
+        {
+          "refId": "NIC",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_link_max_mbps_Mbps{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        },
+        {
+          "refId": "MONTH",
+          "instant": true,
+          "format": "table",
+          "expr": "max by (host_name) (last_over_time(viaalink_relay_month_rx_gb_GB{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])) + max by (host_name) (last_over_time(viaalink_relay_month_tx_gb_GB{host_name=~\"$host\", cloud_region=~\"$region\"}[45s]))"
+        },
+        {
+          "refId": "QPCT",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_quota_used_percent{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        },
+        {
+          "refId": "CPU",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        },
+        {
+          "refId": "RAM",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_ram_percent{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        },
+        {
+          "refId": "DISK",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_disk_percent{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        },
+        {
+          "refId": "CONNS",
+          "instant": true,
+          "format": "table",
+          "expr": "last_over_time(viaalink_relay_connections_active_ratio{host_name=~\"$host\", cloud_region=~\"$region\"}[45s])"
+        }
+      ],
+      "transformations": [
+        {
+          "id": "joinByField",
+          "options": {
+            "byField": "host_name",
+            "mode": "outer"
+          }
+        },
+        {
+          "id": "filterFieldsByName",
+          "options": {
+            "include": {
+              "names": [
+                "host_name",
+                "cloud_region 1",
+                "Value #CONNS",
+                "Value #RX",
+                "Value #TX",
+                "Value #NIC",
+                "Value #MONTH",
+                "Value #QPCT",
+                "Value #CPU",
+                "Value #RAM",
+                "Value #DISK",
+                "service_version 1"
+              ]
+            }
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "indexByName": {
+              "host_name": 0,
+              "cloud_region 1": 1,
+              "Value #CONNS": 2,
+              "Value #RX": 3,
+              "Value #TX": 4,
+              "Value #NIC": 5,
+              "Value #MONTH": 6,
+              "Value #QPCT": 7,
+              "Value #CPU": 8,
+              "Value #RAM": 9,
+              "Value #DISK": 10,
+              "service_version 1": 11
+            },
+            "renameByName": {
+              "host_name": "Instance",
+              "cloud_region 1": "Region",
+              "Value #CONNS": "Connections",
+              "Value #RX": "RX (Mbps)",
+              "Value #TX": "TX (Mbps)",
+              "Value #NIC": "NIC (Mbps)",
+              "Value #MONTH": "Month (GB)",
+              "Value #QPCT": "Quota %",
+              "Value #CPU": "CPU %",
+              "Value #RAM": "RAM %",
+              "Value #DISK": "Disk %",
+              "service_version 1": "Version"
+            }
+          }
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "custom": {
+            "align": "auto"
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Instance"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 180
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Region"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 90
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Connections"
+            },
+            "properties": [
+              {
+                "id": "custom.width",
+                "value": 95
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RX (Mbps)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "TX (Mbps)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Month (GB)"
+            },
+            "properties": [
+              {
+                "id": "decimals",
+                "value": 2
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Quota %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "CPU %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "RAM %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "Disk %"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "percent"
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "showHeader": true,
+        "sortBy": [
+          {
+            "displayName": "RX (Mbps)",
+            "desc": true
+          }
+        ]
+      }
+    },
+    {
+      "id": 8,
+      "type": "timeseries",
+      "title": "CPU Utilization (%)",
+      "gridPos": {
+        "x": 0,
+        "y": 30,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (host_name, cloud_region) (viaalink_relay_cpu_percent{host_name=~\"$host\", cloud_region=~\"$region\"})",
+          "legendFormat": "{{host_name}} ({{cloud_region}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Memory Utilization (%)",
+      "gridPos": {
+        "x": 8,
+        "y": 30,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "max by (host_name, cloud_region) (viaalink_relay_ram_percent{host_name=~\"$host\", cloud_region=~\"$region\"})",
+          "legendFormat": "{{host_name}} ({{cloud_region}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "custom": {
+            "lineWidth": 2,
+            "fillOpacity": 10,
+            "spanNulls": true
+          }
+        }
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 10,
+      "type": "bargauge",
+      "title": "Disk Utilization (%)",
+      "gridPos": {
+        "x": 16,
+        "y": 30,
+        "w": 8,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "instant": true,
+          "expr": "max by (host_name, cloud_region) (last_over_time(viaalink_relay_disk_percent{host_name=~\"$host\", cloud_region=~\"$region\"}[45s]))",
+          "legendFormat": "{{host_name}} ({{cloud_region}})"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percent",
+          "min": 0,
+          "max": 100,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "#15945D",
+                "value": null
+              },
+              {
+                "color": "#13223A",
+                "value": 70
+              },
+              {
+                "color": "#f73f3f",
+                "value": 85
+              }
+            ]
+          }
+        }
+      },
+      "options": {
+        "orientation": "horizontal",
+        "displayMode": "basic",
+        "namePlacement": "top",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ]
+        }
+      }
+    },
+    {
+      "id": 11,
+      "type": "logs",
+      "title": "Live Sanitized Multi-Instance Logs (Loki OTLP \u2014 Filter by Region / Instance / Level / Search above)",
+      "gridPos": {
+        "x": 0,
+        "y": 38,
+        "w": 24,
+        "h": 11
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service_name=\"viaalink-relay\", cloud_region=~\"$region\"} | host_name =~ \"$host\" | detected_level =~ \"$log_level\" |= \"$log_search\" | line_format \"[{{.host_name}} \u00b7 {{.cloud_region}}] {{__line__}}\""
+        }
+      ],
+      "options": {
+        "showTime": true,
+        "showLabels": false,
+        "showCommonLabels": false,
+        "wrapLogMessage": true,
+        "prettifyLogMessage": false,
+        "enableLogDetails": true,
+        "dedupStrategy": "none",
+        "sortOrder": "Descending"
+      }
+    }
+  ]
+}

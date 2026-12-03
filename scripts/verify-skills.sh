@@ -37,18 +37,22 @@ for f in "$ROOT_DIR"/skills/*/SKILL.md; do
   fi
 done
 
-echo "=== 4. Reference Link Integrity Gate ==="
+echo "=== 4. Self-Contained Skill Link Integrity Gate ==="
 for f in "$ROOT_DIR"/skills/*/SKILL.md; do
   DIR="$(dirname "$f")"
+  if grep -qE '\.\./\.\./references/' "$f"; then
+    echo "FAIL: $f escapes its skill directory with ../../references/ (breaks npx skills add)"
+    FAIL=1
+  fi
   while IFS= read -r ref; do
     [ -z "$ref" ] && continue
     if [ ! -f "$DIR/$ref" ]; then
-      echo "FAIL: Missing reference $ref from $f"
+      echo "FAIL: Missing reference/asset $ref from $f"
       FAIL=1
     else
-      echo "OK: $ref resolved"
+      echo "OK: $(basename "$DIR")/$ref resolved"
     fi
-  done < <(grep -oE '\.\./\.\./references/[a-zA-Z0-9._-]+\.md' "$f" || true)
+  done < <(grep -oE '(references|assets)/[a-zA-Z0-9._/-]+\.(md|json)' "$f" || true)
 done
 
 echo "=== 5. Live CLI Command Alignment Gate ==="

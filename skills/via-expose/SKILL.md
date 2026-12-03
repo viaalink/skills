@@ -5,7 +5,7 @@ description: Expose a running local web app, API port, folder, or terminal over 
 
 # Viaalink Expose (`via expose`)
 
-Read `../../references/via-expose.md` before acting. Always verify flags with `via help expose`.
+Read `references/via-expose.md` before acting. Always verify flags with `via help expose`.
 
 ## Default Flow
 

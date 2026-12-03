@@ -9,9 +9,9 @@ Always use the `via` binary (Viaalink CLI 4+). Verify subcommands with `via help
 
 ## Route by Intent
 
-1. **Instant public URL for a local port, folder, or terminal** -> read `skills/via-expose/SKILL.md`.
-2. **Repeatable, source-controlled routing (`via.yaml` / `net.manifest.yaml`)** -> read `skills/via-setup/SKILL.md`.
-3. **Self-hosted Viaalink Relay, wildcard DNS, rolling upgrades, or OpenTelemetry OTLP Grafana/Prometheus/Loki monitoring** -> read `skills/via-relay/SKILL.md`.
+1. **Instant public URL for a local port, folder, or terminal** -> activate the `via-expose` skill (`../via-expose/SKILL.md`).
+2. **Repeatable, source-controlled routing (`via.yaml` / `net.manifest.yaml`)** -> activate the `via-setup` skill (`../via-setup/SKILL.md`).
+3. **Self-hosted Viaalink Relay, wildcard DNS, rolling upgrades, or OpenTelemetry OTLP Grafana/Prometheus/Loki monitoring** -> activate the `via-relay` skill (`../via-relay/SKILL.md`).
 
 ## Fast Decision Rule
 
