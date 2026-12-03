@@ -48,6 +48,7 @@ Installs into `~/.claude/skills`, `~/.agents/skills`, `~/.cursor/skills`, `~/.co
 ## Verification Gate (Automated CI)
 
 Every release runs `./scripts/verify-skills.sh`:
-- Zero leaked secrets, tokens, private IPs, or unrelated third-party/internal brand names.
 - Every `via` subcommand validated against live `via help --all`.
+- All skill reference links verified on disk.
 - Every `SKILL.md` kept concise (`<= 65` lines) for minimal AI context overhead; durable specs live in `references/`.
+- Automated linting for clean, copy-pasteable example configs.
