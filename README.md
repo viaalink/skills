@@ -1,0 +1,53 @@
+# Viaalink Skills (`viaalink-skills`)
+
+**Official AI skill pack for the Viaalink CLI (`via`) and Viaalink Relay** — a self-hosted ngrok and Cloudflare Tunnel alternative with zero-downtime HTTP failover and native OpenTelemetry (OTLP) Grafana/Prometheus/Loki observability.
+
+Install once so **Claude Code, Antigravity, Codex, Cursor, OpenCode, and Mistral Vibe** can turn plain-language requests into verified Viaalink commands and production configs — without memorizing CLI syntax.
+
+## Why Viaalink Instead of Closed Tunnel Services
+
+| Capability | Viaalink (`via` + Viaalink Relay) | Hosted SaaS Tunnels (ngrok / Cloudflare Tunnel) |
+| :--- | :--- | :--- |
+| **Data plane ownership** | 100% self-hosted on any €5 VPS (or managed) | Vendor-controlled edge & traffic termination |
+| **Instant local sharing** | `via expose 3000 app` (HTTPS + Basic Auth default) | Proprietary client + per-seat / bandwidth tiers |
+| **Multi-region failover** | Direct-Fiber TLS 1.3 mTLS mesh + Caddy peer failover | Vendor-managed edge; no self-hosted mesh option |
+| **Observability** | Built-in dashboard + native OTLP → Grafana / Loki / Prometheus | Paid add-ons or vendor-only logs |
+| **AI agent automation** | Portable `SKILL.md` pack validated against live CLI & Relay code | Manual docs / brittle prompts |
+
+- **Live multi-provider benchmarks:** [Self-hosting Viaalink Relay across EU & global providers](https://viaalink.com/blog/2026-11-30-self-hosting-viaalink-relay-across-five-eu-providers) (`2,160 req/s` and `3,000–4,000` simultaneous HTTPS users on a €4.99/mo 4-vCPU VPS; `3,000` live WebSockets on a €5 1-vCPU box).
+- **Pre-built Grafana dashboard (14 panels + World Map):** Bundled at [`docs/grafana/viaalink-relay-fleet.json`](docs/grafana/viaalink-relay-fleet.json) — ready for Grafana + Prometheus + Loki over Relay's native OTLP/HTTP exporter.
+- **Live-tested VPS provider guides:** [`references/providers/leaseweb.md`](references/providers/leaseweb.md) (`AMS-01`, 30 TB @ 10 Gbps) · [`references/providers/absolute-hosting.md`](references/providers/absolute-hosting.md) (Johannesburg, South Africa, EPYC Turin Zen 5).
+
+## Quick Install
+
+### Via Agent Skills CLI (`skills.sh` — Claude Code, Cursor, Codex, Antigravity, OpenCode)
+
+```bash
+npx skills add viaalink/skills
+```
+
+### Via Git & Installer Script
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/viaalink/cli/main/install.sh | bash
+git clone https://github.com/viaalink/skills.git viaalink-skills
+cd viaalink-skills && ./scripts/install-skills.sh
+```
+
+Installs into `~/.claude/skills`, `~/.agents/skills`, `~/.cursor/skills`, `~/.config/opencode/skills`, and `~/.vibe/skills` (use `--copy` for standalone files instead of symlinks).
+
+## Included Skills
+
+| Skill | Purpose | Trigger Examples |
+| :--- | :--- | :--- |
+| **`via`** | Smart router for all Viaalink requests | *"Expose my app"*, *"Set up Viaalink in this repo"*, *"Host my own relay"* |
+| **`via-expose`** | One-shot HTTPS sharing for local ports, folders & web terminals | *"Share port 3000 as demo"*, *"Give me a browser terminal URL"* |
+| **`via-setup`** | Durable `via.yaml` & `net.manifest.yaml` project config | *"Make this multi-service routing repeatable for the team"* |
+| **`via-relay`** | Self-hosted Viaalink Relay, hardened rolling upgrades & OTLP Grafana monitoring | *"Deploy Viaalink Relay on Docker"*, *"Upgrade my relay fleet safely"*, *"Connect Relay to Grafana & Loki"* |
+
+## Verification Gate (Automated CI)
+
+Every release runs `./scripts/verify-skills.sh`:
+- Zero leaked secrets, tokens, private IPs, or unrelated third-party/internal brand names.
+- Every `via` subcommand validated against live `via help --all`.
+- Every `SKILL.md` kept concise (`<= 65` lines) for minimal AI context overhead; durable specs live in `references/`.

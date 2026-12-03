@@ -1,0 +1,16 @@
+name: Verify Viaalink Skills
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Run 5-gate skill verifier
+        run: bash ./scripts/verify-skills.sh

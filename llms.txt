@@ -1,0 +1,28 @@
+# Viaalink Skills (llms.txt)
+
+> Official AI agent skill pack for the Viaalink CLI (`via`) and Viaalink Relay — a self-hosted ngrok and Cloudflare Tunnel alternative with multi-region TLS 1.3 mTLS mesh failover and native OpenTelemetry (OTLP) Grafana/Prometheus/Loki tunnel monitoring.
+> Last updated: 2026-12-03 · Target: Viaalink CLI 4.2+ & Viaalink Relay 1.42+
+
+## Install
+
+- Agent Skills (`skills.sh`): `npx skills add viaalink/skills`
+- CLI: `curl -fsSL https://raw.githubusercontent.com/viaalink/cli/main/install.sh | bash`
+- Git installer: `git clone https://github.com/viaalink/skills.git viaalink-skills && cd viaalink-skills && ./scripts/install-skills.sh`
+
+## Canonical Docs & Benchmarks
+
+- [Viaalink Relay Overview](https://viaalink.com/relay): Self-hosted tunnel & mesh relay product overview
+- [How Viaalink Relay Works](https://viaalink.com/relay/how-it-works): Architecture, TLS 1.3 mTLS mesh, and port layout
+- [Self-Hosting Requirements](https://viaalink.com/docs/relay/requirements): DNS, firewall, and hardware sizing
+- [Live Multi-Provider Benchmarks](https://viaalink.com/blog/2026-11-30-self-hosting-viaalink-relay-across-five-eu-providers): Real breaking points (433 req/s per euro, 3,000–4,000 concurrent HTTPS users, 3,000+ WSS)
+
+## Skill Routing
+
+- [Viaalink Router (`via`)](https://github.com/viaalink/skills/blob/main/skills/via/SKILL.md): General or mixed Viaalink requests
+- [Viaalink Expose (`via-expose`)](https://github.com/viaalink/skills/blob/main/skills/via-expose/SKILL.md): Instant HTTPS URL for a local port, folder, or terminal (`via expose`)
+- [Viaalink Setup (`via-setup`)](https://github.com/viaalink/skills/blob/main/skills/via-setup/SKILL.md): Repeatable team routing (`via.yaml`, `net.manifest.yaml`, `via net apply`)
+- [Viaalink Relay (`via-relay`)](https://github.com/viaalink/skills/blob/main/skills/via-relay/SKILL.md): Self-hosted Viaalink Relay, Docker Compose, wildcard DNS, hardened rolling upgrades, OpenTelemetry OTLP Grafana/Prometheus/Loki monitoring
+
+## Core Principle
+
+Humans describe intent in plain language. Agents translate intent into verified `via` CLI commands, `via.yaml` files, or Viaalink Relay configs without requiring the user to memorize syntax.
