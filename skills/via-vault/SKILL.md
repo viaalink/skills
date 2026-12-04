@@ -15,8 +15,20 @@ Read `references/via-vault.md` before acting. Always verify flags with read-only
    - Run commands with injected env vars and output masking: `via vault run --env-file .env.vault -- <cmd>`
    - Render config templates with `${via://scope/name}` into owner-only (`0600`) files: `via vault inject <template> <output>`
    - Inspect names/descriptions only: `via vault list [--scope <scope>]`
-4. **Human-only secret entry & reads:** Have the user run `via vault set <name>` (hidden prompt) or `via vault get <name>` directly in their own terminal so secret values never enter agent chat or command history.
-5. **Confirm before mutating or exporting:** Get explicit user confirmation before `via vault delete`, `via vault import`, `via vault export` (writes plaintext `0600` files), or `via vault inject` to disk.
+4. **Confirm before mutating or exporting:** Get explicit user confirmation before `via vault delete`, `via vault import`, `via vault export` (writes plaintext `0600` files), or `via vault inject` to disk.
+
+## Ask the Owner for a Secret
+
+Never ask the owner to paste a secret into chat, and never stop at "owner, run X". Instead, open a separate terminal window/tab with `via vault set`'s hidden prompt, then consume the stored secret without exposing it:
+
+1. **Open the hidden prompt in a separate window** (`via vault set <name> --scope <scope> -d "<what>"`):
+   - **macOS:** `osascript` → Terminal `do script`
+   - **Linux:** new `tmux` window or `gnome-terminal`
+   - **Windows:** new Windows Terminal (`wt`) tab
+   - Pasting into the vault's hidden prompt is safe (outside chat and shell history); pasting into chat is not.
+2. **Use it without exposing the value:** Prefer `via vault run --env-file <tpl> -- <cmd>` or `via vault inject <tpl> <out>`. When a command needs a direct argument, pass `"$(via vault get <name> -s <scope>)"` directly without echoing it — for example:
+   - Owner stores `via vault set nas-relay-invite --scope mac` in the opened terminal
+   - Agent runs `via relay add "$(via vault get nas-relay-invite --scope mac)"`
 
 ## Key Facts
 
@@ -26,6 +38,6 @@ Read `references/via-vault.md` before acting. Always verify flags with read-only
 ## Hard Rules
 
 - **Never paste, echo, or capture secret values in chat, logs, or commits.**
-- **Never run `via vault get <name>` to read a secret into agent context.** Use `via vault run` or `via vault inject` instead, or let the user run `via vault get` locally.
+- **Never run bare `via vault get <name>` to read a secret into agent stdout/context.** Only consume secrets via `via vault run`, `via vault inject`, or direct non-echoed command substitution `"$(via vault get <name> -s <scope>)"`.
 - **Never copy `production` vault scopes to dev machines.**
 - Remember `via vault run` masks plain values `>= 4` chars only — not short values or base64/URL/hex-encoded forms.

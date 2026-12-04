@@ -11,8 +11,8 @@ All subcommands accept `--scope <name>` (or `-s <name>`; default is `"default"`)
 | Command | Purpose | Agent Guidance |
 | :--- | :--- | :--- |
 | `via vault list [--scope <name>]` | List secret names and descriptions (never values) | Warn about `.gitignore` `.via/` side effect in git repos (see §4) |
-| `via vault get <name> [--scope <name>]` | Print a secret value to stdout | **Human terminal only** — never run into agent output/context |
-| `via vault set <name> [flags]` | Store or update a secret (refuses inline CLI values) | Hidden prompt by default (human terminal), or `--stdin` / `--file <path>` |
+| `via vault get <name> [--scope <name>]` | Print a secret value to stdout | Never run bare into agent stdout/context; only pass via `"$(via vault get ...)"` directly to a consuming command without echoing (see §6) |
+| `via vault set <name> [flags]` | Store or update a secret (refuses inline CLI values) | Open a separate terminal window for the owner's hidden prompt (see §6), or `--stdin` / `--file <path>` |
 | `via vault delete <name> [--scope <name>]` | Permanently delete a secret | Require explicit user confirmation first |
 | `via vault import <dir> [--scope <name>] [--yes\|-y]` | Import directory of secret files (`.env` becomes one secret per variable) | Require confirmation; delete plaintext source files afterward if temporary |
 | `via vault export <dir> [--scope <name>]` | Export scope to owner-only (`0600`) plaintext files | Require confirmation; never export inside a git repo |
@@ -116,9 +116,50 @@ via vault inject config.tpl config.yaml --scope dev
 
 ---
 
-## 6. Hard Security Rules
+## 6. Ask the Owner for a Secret
 
-1. **Never paste secret values into chat, PRs, issues, or commits.**
-2. **Never use `via vault get` inside an AI agent tool call** to read secrets into model context — route secrets directly via `via vault run` or `via vault inject`, or let the user run `via vault get` in their own terminal.
-3. **Never pass secret values as CLI arguments** (`via vault set` rejects them by design).
+An agent must **never ask the owner to paste a secret into chat**, and should **never stall at "owner, please run X manually"**. Instead, open a separate terminal window/tab running `via vault set`'s hidden prompt for the owner, wait for confirmation that it was saved, and then consume the secret without ever printing or capturing its value into agent context.
+
+### Step 1: Open the Hidden Prompt in a Separate Terminal
+
+Pasting into `via vault set`'s hidden prompt is safe (no echo, no shell history, invisible to the AI model); pasting into chat is not.
+
+- **macOS (`osascript` → Terminal `do script`):**
+  ```bash
+  osascript -e 'tell application "Terminal" to do script "via vault set <name> --scope <scope> -d \"<what>\""'
+  ```
+- **Linux (`tmux` window or `gnome-terminal`):**
+  ```bash
+  tmux new-window -n "vault-set" 'via vault set <name> --scope <scope> -d "<what>"'
+  # Desktop Linux (outside tmux):
+  gnome-terminal -- bash -c 'via vault set <name> --scope <scope> -d "<what>"'
+  ```
+- **Windows (Windows Terminal `wt` tab):**
+  ```powershell
+  wt -w 0 new-tab --title "vault-set" -- pwsh -Command 'via vault set <name> --scope <scope> -d "<what>"'
+  ```
+
+### Step 2: Use the Secret Without Exposing It
+
+Once the owner finishes entering the secret:
+- Prefer **`via vault run --env-file <tpl> -- <cmd>`** (injects into child env + masks plain values in output) or **`via vault inject <tpl> <out>`** (`0600` output file).
+- When a CLI command requires the value directly as an argument, use command substitution `"$(via vault get <name> -s <scope>)"` directly — **never** `echo`, log, or print the output of `via vault get`.
+
+### End-to-End Example (Relay Enrolment Invite)
+
+```bash
+# 1. Open a separate terminal window so the owner pastes into the hidden prompt (macOS example):
+osascript -e 'tell application "Terminal" to do script "via vault set nas-relay-invite --scope mac -d \"NAS relay enrolment link\""'
+
+# 2. After the owner saves it, enrol directly without exposing the token in chat or stdout:
+via relay add "$(via vault get nas-relay-invite --scope mac)"
+```
+
+---
+
+## 7. Hard Security Rules
+
+1. **Never ask the owner to paste secret values into chat, PRs, issues, or commits.**
+2. **Never run bare `via vault get <name>` into agent stdout/context** — consume secrets only via `via vault run`, `via vault inject`, or non-echoed direct command substitution `"$(via vault get <name> -s <scope>)"`.
+3. **Never pass literal secret values as CLI arguments** (`via vault set` rejects them by design).
 4. **Always confirm destructive or plaintext-creating actions** (`delete`, `export`, `import`, `inject` to disk) with the user first.
