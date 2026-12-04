@@ -40,5 +40,15 @@
    ```bash
    via vault get relay-ssh-pub --scope relay-providers | tr -d '\r\n' | xclip -selection clipboard
    ```
+   On macOS use `pbcopy` instead of `xclip -selection clipboard`. On Windows (PowerShell):
+   ```powershell
+   $chars = [char[]]'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#%_-'
+   $bytes = [byte[]]::new(24); [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
+   $pw = -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
+   $OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
+   $pw | via vault set absolute-hosting-root-pw --scope relay-providers --stdin
+   Set-Clipboard -Value $pw; Remove-Variable pw
+   (via vault get relay-ssh-pub --scope relay-providers).Trim() | Set-Clipboard
+   ```
 5. **Firewall & UDP :3478 check:** After provisioning, open TCP `:80`, `:443`, `:2222` (or configured `ssh-address`), `:6222/:6223` (mesh, if multi-instance), and UDP `:3478` (optional, for WebRTC calls through firewalls) in the Self-Managed Firewall and verify UDP reachability with a quick STUN probe.
 6. **IPv6 check:** Plan card lists `1 Static IPv4`; verify whether IPv6 is offered or needs a support ticket if dual-stack GeoDNS is required.

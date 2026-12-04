@@ -18,6 +18,8 @@ Use this reference to self-host, harden, rolling-upgrade, and monitor **Viaalink
 
 > **Dependency verification:** Before deploying or upgrading, verify the target release and its checksums at `https://github.com/viaalink/relay/releases` (`sha256sum -c checksums.txt` for standalone binaries), and inspect the exact OCI manifest digest with `docker buildx imagetools inspect` so every `image:` line is pinned to an immutable `@sha256:<digest>` (never `:latest` or an unverified mutable tag).
 >
+> **Where this runs:** the commands in this section run **on the Linux server** that hosts the Relay (over SSH), not on your own Windows or macOS machine.
+>
 > **Operator confirmation:** Draft and review `compose.yaml` and `Caddyfile` first; require explicit operator confirmation (or let the operator execute the commands directly on the host) before starting, stopping, or recreating containers.
 
 ```bash
@@ -111,6 +113,8 @@ example.com, *.example.com {
 
 ### Step-by-Step Rolling Upgrade (Operator-Confirmed, Strictly 1 Node at a Time)
 
+Every command below runs **on the Linux server** of the node being upgraded (over SSH).
+
 > Review the target version, verified `@sha256:<digest>` (or verified binary checksum from `https://github.com/viaalink/relay/releases`), and rollback plan with the operator before running any restart command.
 
 1. **Record rollback target & Caddy start time (read-only + backup):**
@@ -166,6 +170,8 @@ otlp-export-interval: "15s"
 
 ### Quick Local Stack (Grafana LGTM + `via expose`)
 
+> **Shell:** the `docker run` example uses bash line continuations (`\`). In Windows PowerShell end those lines with a backtick (`` ` ``) instead, or put the command on one line.
+>
 > **Security:** Bind ports strictly to `127.0.0.1` and never expose Grafana LGTM directly on `0.0.0.0` when anonymous Admin auth is enabled — rely on `via expose --auth=basic` on a **separate** management relay for authentication. Pin `grafana/otel-lgtm` by immutable `@sha256:<digest>` (resolve via `docker buildx imagetools inspect grafana/otel-lgtm:0.11.4`) and require user confirmation before starting containers or tunnels.
 
 ```bash

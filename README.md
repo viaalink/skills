@@ -20,6 +20,24 @@ Install once so **Claude Code, Antigravity, Codex, Cursor, OpenCode, and Mistral
 
 ## Quick Install
 
+**Prerequisites:** Node.js (LTS) and Git. `npx skills add` downloads this repository with `git`, so it fails with `spawn git ENOENT` when Git is missing.
+
+- macOS: `brew install node git`
+- Linux: Node.js LTS from your package manager or [nodejs.org](https://nodejs.org), plus `git`
+- Windows (PowerShell): `winget install OpenJS.NodeJS.LTS` and `winget install Git.Git`, then open a new terminal
+
+The skills drive the `via` command, so install the Viaalink CLI too:
+
+```bash
+# macOS / Linux
+curl -fsSL https://raw.githubusercontent.com/viaalink/cli/main/install.sh | bash
+```
+
+```powershell
+# Windows (PowerShell)
+irm https://raw.githubusercontent.com/viaalink/cli/main/install.ps1 | iex
+```
+
 ### Via Agent Skills CLI (`skills.sh` — 79 supported agents: Claude Code, Cursor, Codex, Antigravity, Copilot, OpenCode, Mistral Vibe, etc.)
 
 ```bash
@@ -33,7 +51,6 @@ npx skills add viaalink/skills -g -y
 ### Via Git & Installer Script
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/viaalink/cli/main/install.sh | bash
 git clone https://github.com/viaalink/skills.git viaalink-skills
 cd viaalink-skills && ./scripts/install-skills.sh
 ```

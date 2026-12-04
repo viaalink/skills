@@ -7,6 +7,12 @@ description: Route plain-language requests for the Viaalink CLI (`via`) and Viaa
 
 Always use the `via` binary (Viaalink CLI 4+). Verify subcommands with read-only `via help --all` or `via help <command>` — never run `via up`, `via start`, or `via run` just to inspect help.
 
+## If `via` Is Not Installed
+
+When `via --version` fails, ask the user before installing, then run the official installer in their terminal and open a new one afterwards:
+- macOS / Linux: `curl -fsSL https://raw.githubusercontent.com/viaalink/cli/main/install.sh | bash`
+- Windows (PowerShell): `irm https://raw.githubusercontent.com/viaalink/cli/main/install.ps1 | iex`
+
 ## Route by Intent
 
 1. **Instant public URL for a local port, folder, or terminal** -> activate `via-expose` (`../via-expose/SKILL.md`).
