@@ -57,16 +57,32 @@ done
 
 echo "=== 5. Live CLI Command Alignment Gate ==="
 if command -v via >/dev/null 2>&1; then
-  HELP_ALL=$(via help --all 2>&1 || true)
-  for cmd in expose init net relay config schema urls files; do
+  TMP_VIA_DIR="$(mktemp -d)"
+  trap 'rm -rf "$TMP_VIA_DIR"' EXIT
+  HELP_ALL=$( (cd "$TMP_VIA_DIR" && via help --all) 2>&1 || true)
+  for cmd in expose init net relay config schema urls files vault; do
     if ! grep -qw "$cmd" <<< "$HELP_ALL"; then
       echo "FAIL: 'via $cmd' not found in 'via help --all'"
       FAIL=1
     fi
   done
-  echo "OK: Core via subcommands verified against installed $(via --version 2>&1 | head -n1)."
+  echo "OK: Core via subcommands verified against installed $( (cd "$TMP_VIA_DIR" && via --version) 2>&1 | head -n1)."
 else
   echo "SKIP: via binary not installed on PATH."
+fi
+
+echo "=== 6. Agent Security Hygiene Gate (Snyk W007 / W012 regression guard) ==="
+if rg -n --glob '!verify-skills.sh' -e "via relay add ['\"]?<" "$ROOT_DIR/skills"; then
+  echo "FAIL: Inline enrolment link/token passed to 'via relay add' in skill instructions (Snyk W007)!"
+  FAIL=1
+else
+  echo "OK: Zero inline relay enrolment token arguments in skills."
+fi
+if rg -n --glob '!verify-skills.sh' -e '^\s*image:\s+[^\s]+$' "$ROOT_DIR/skills" | grep -v '@sha256:'; then
+  echo "FAIL: Unpinned container image without @sha256: digest in skills (Snyk W012)!"
+  FAIL=1
+else
+  echo "OK: All Compose container image references include @sha256: digests."
 fi
 
 if [ "$FAIL" -ne 0 ]; then

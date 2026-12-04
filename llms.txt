@@ -1,7 +1,7 @@
 # Viaalink Skills (llms.txt)
 
 > Official AI agent skill pack for the Viaalink CLI (`via`) and Viaalink Relay — a self-hosted ngrok and Cloudflare Tunnel alternative with multi-region TLS 1.3 mTLS mesh failover and native OpenTelemetry (OTLP) Grafana/Prometheus/Loki tunnel monitoring.
-> Last updated: 2026-12-03 · Target: Viaalink CLI 4.2+ & Viaalink Relay 1.42+
+> Last updated: 2026-12-04 · Target: Viaalink CLI 4.2+ & Viaalink Relay 1.42+
 
 ## Install
 
@@ -18,10 +18,11 @@
 
 ## Skill Routing
 
-- [Viaalink Router (`via`)](https://github.com/viaalink/skills/blob/main/skills/via/SKILL.md): General or mixed Viaalink requests
+- [Viaalink Router (`via`)](https://github.com/viaalink/skills/blob/main/skills/via/SKILL.md): Read-only router for general or mixed Viaalink requests
 - [Viaalink Expose (`via-expose`)](https://github.com/viaalink/skills/blob/main/skills/via-expose/SKILL.md): Instant HTTPS URL for a local port, folder, or terminal (`via expose`)
 - [Viaalink Setup (`via-setup`)](https://github.com/viaalink/skills/blob/main/skills/via-setup/SKILL.md): Repeatable team routing (`via.yaml`, `net.manifest.yaml`, `via net apply`)
-- [Viaalink Relay (`via-relay`)](https://github.com/viaalink/skills/blob/main/skills/via-relay/SKILL.md): Self-hosted Viaalink Relay, Docker Compose, wildcard DNS, hardened rolling upgrades, OpenTelemetry OTLP Grafana/Prometheus/Loki monitoring
+- [Viaalink Vault (`via-vault`)](https://github.com/viaalink/skills/blob/main/skills/via-vault/SKILL.md): Encrypted per-machine secrets (`via vault` scopes, `run`, `inject`, `import`/`export`)
+- [Viaalink Relay (`via-relay`)](https://github.com/viaalink/skills/blob/main/skills/via-relay/SKILL.md): Self-hosted Viaalink Relay (digest-pinned Docker Compose, wildcard DNS, operator-confirmed rolling upgrades, OpenTelemetry OTLP Grafana/Prometheus/Loki monitoring)
 
 ## Core Principle
 
