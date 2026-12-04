@@ -45,6 +45,7 @@
    $chars = [char[]]'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789@#%_-'
    $bytes = [byte[]]::new(24); [System.Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($bytes)
    $pw = -join ($bytes | ForEach-Object { $chars[$_ % $chars.Length] })
+   $OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
    $pw | via vault set absolute-hosting-root-pw --scope relay-providers --stdin
    Set-Clipboard -Value $pw; Remove-Variable pw
    (via vault get relay-ssh-pub --scope relay-providers).Trim() | Set-Clipboard

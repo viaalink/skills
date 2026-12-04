@@ -33,7 +33,10 @@ printf '%s' "$VALUE" | via vault set api/token --scope dev --stdin --category ap
 ```
 
 ```powershell
-# Windows PowerShell: pipe the value; one trailing line ending is removed
+# Windows PowerShell: pipe the value; one trailing line ending is removed.
+# Windows PowerShell 5.1 pipes text as ASCII by default and turns é, € or ü into "?" without
+# a warning: switch the pipe to UTF-8 first (once per window).
+$OutputEncoding = [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding $false
 $value | via vault set api/token --scope dev --stdin --category api --description "Dev API token"
 ```
 
@@ -148,9 +151,9 @@ Pasting into `via vault set`'s hidden prompt is safe (no echo, no shell history,
 - **Windows (Windows Terminal `wt` tab):** use `pwsh` when PowerShell 7 is installed, else the built-in `powershell` (a clean Windows 11 has only that one):
   ```powershell
   $ps = if (Get-Command pwsh -ErrorAction SilentlyContinue) { "pwsh" } else { "powershell" }
-  wt -w 0 new-tab --title "vault-set" -- $ps -NoExit -Command 'via vault set <name> --scope <scope> -d "<what>"'
+  wt -w 0 new-tab --title "vault-set" -- $ps -NoExit -Command 'via vault set <name> --scope <scope> -d ''<what>'''
   # Without Windows Terminal: a new PowerShell window
-  Start-Process $ps -ArgumentList '-NoExit','-Command','via vault set <name> --scope <scope> -d "<what>"'
+  Start-Process $ps -ArgumentList '-NoExit','-Command','via vault set <name> --scope <scope> -d ''<what>'''
   ```
 
 ### Step 2: Use the Secret Without Exposing It
@@ -174,7 +177,7 @@ via relay add "$(via vault get nas-relay-invite --scope mac)"
 # Windows
 # 1. Open a separate window for the hidden prompt:
 $ps = if (Get-Command pwsh -ErrorAction SilentlyContinue) { "pwsh" } else { "powershell" }
-wt -w 0 new-tab --title "vault-set" -- $ps -NoExit -Command 'via vault set nas-relay-invite --scope win -d "NAS relay enrolment link"'
+wt -w 0 new-tab --title "vault-set" -- $ps -NoExit -Command 'via vault set nas-relay-invite --scope win -d ''NAS relay enrolment link'''
 
 # 2. After the owner saves it, enrol without printing the token:
 via relay add (via vault get nas-relay-invite --scope win)
