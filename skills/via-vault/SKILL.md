@@ -32,8 +32,8 @@ Never ask the owner to paste a secret into chat, and never stop at "owner, run X
 
 ## Key Facts
 
-- **Per-machine store, no built-in sync:** The default local store (`~/Library/Application Support/via/vault-store/local.json` on macOS, `~/.local/share/via/vault-store/local.json` on Linux) does not sync automatically. To move secrets to another machine, the only route is `via vault export` → encrypted out-of-band transfer → `via vault import` (then delete the temporary export directory).
-- **Back up the identity key separately:** `~/.config/via/vault/identity` (Linux) / `~/Library/Application Support/via/vault/identity` (macOS) decrypts the store; losing it makes secrets unrecoverable.
+- **Per-machine store, no built-in sync:** The default local store (`~/Library/Application Support/via/vault-store/local.json` on macOS, `~/.local/share/via/vault-store/local.json` on Linux, `%LOCALAPPDATA%\via\vault-store\local.json` on Windows) does not sync automatically. To move secrets to another machine, the only route is `via vault export` → encrypted out-of-band transfer → `via vault import` (then delete the temporary export directory).
+- **Back up the identity key separately:** `~/.config/via/vault/identity` (Linux) / `~/Library/Application Support/via/vault/identity` (macOS) / `%APPDATA%\via\vault\identity` (Windows) decrypts the store; losing it makes secrets unrecoverable.
 
 ## Hard Rules
 

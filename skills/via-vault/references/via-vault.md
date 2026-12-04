@@ -15,8 +15,8 @@ All subcommands accept `--scope <name>` (or `-s <name>`; default is `"default"`)
 | `via vault set <name> [flags]` | Store or update a secret (refuses inline CLI values) | Open a separate terminal window for the owner's hidden prompt (see §6), or `--stdin` / `--file <path>` |
 | `via vault delete <name> [--scope <name>]` | Permanently delete a secret | Require explicit user confirmation first |
 | `via vault import <dir> [--scope <name>] [--yes\|-y]` | Import directory of secret files (`.env` becomes one secret per variable) | Require confirmation; delete plaintext source files afterward if temporary |
-| `via vault export <dir> [--scope <name>]` | Export scope to owner-only (`0600`) plaintext files | Require confirmation; never export inside a git repo |
-| `via vault inject <template> <output> [--scope <name>]` | Substitute `${via://scope/name}` into an owner-only (`0600`) file | Require confirmation when writing to disk; ensure `<output>` is gitignored |
+| `via vault export <dir> [--scope <name>]` | Export scope to owner-only plaintext files (see §2 on Windows) | Require confirmation; never export inside a git repo |
+| `via vault inject <template> <output> [--scope <name>]` | Substitute `${via://scope/name}` into an owner-only file (see §2 on Windows) | Require confirmation when writing to disk; ensure `<output>` is gitignored |
 | `via vault run --env-file <tpl> -- <cmd>` | Inject secrets into child process env and mask plain values in output | Preferred workflow for apps, scripts, and CI/dev commands |
 
 ### `via vault set` Options
@@ -32,14 +32,24 @@ via vault set tls/key --scope dev --file ./server.key --encoding base64
 printf '%s' "$VALUE" | via vault set api/token --scope dev --stdin --category api --description "Dev API token"
 ```
 
+```powershell
+# Windows PowerShell: pipe the value; one trailing line ending is removed
+$value | via vault set api/token --scope dev --stdin --category api --description "Dev API token"
+```
+
 ### Bulk `import` and `export`
 
 ```bash
 # Import a folder of files; .env files are split into one secret per variable
 via vault import ./secrets --scope dev --yes
 
-# Export a scope to owner-only (0600) files in a temporary directory outside any git repo
+# Export a scope to owner-only files in a temporary directory outside any git repo
 via vault export /tmp/via-export --scope dev
+```
+
+```powershell
+# Windows
+via vault export "$env:TEMP\via-export" --scope dev
 ```
 
 ---
@@ -48,19 +58,20 @@ via vault export /tmp/via-export --scope dev
 
 By default (`local` provider), `via vault` encrypts secrets with AES-256-GCM on the local machine only:
 
-| Platform | Encrypted Store (`0600`) | Identity Key (`0600`, stored separately) |
+| Platform | Encrypted Store | Identity Key (stored separately) |
 | :--- | :--- | :--- |
 | **macOS** | `~/Library/Application Support/via/vault-store/local.json` | `~/Library/Application Support/via/vault/identity` |
 | **Linux** | `~/.local/share/via/vault-store/local.json` | `~/.config/via/vault/identity` |
 | **Windows** | `%LOCALAPPDATA%\via\vault-store\local.json` | `%APPDATA%\via\vault\identity` |
 
+- **File protection:** on macOS and Linux both files are owner-only (`0600`), and `via` checks the identity key's mode on load. Windows has no file modes: the files take the access rules of your user profile folders (`%LOCALAPPDATA%`, `%APPDATA%`), which by default only you, SYSTEM and administrators can read. `%APPDATA%` is the *roaming* profile: on a domain with roaming profiles the identity key can be copied to other PCs you sign in to.
 - **No automatic sync:** The local vault is **strictly per machine** and does not sync across devices. To move a scope to another machine, the only route is:
   1. Export the needed scope to an owner-only temporary directory outside any git repo (`via vault export <tmp-dir> --scope <scope>`).
   2. Transfer it over an encrypted, out-of-band channel (e.g., `scp` / encrypted archive — never chat or email).
   3. Import on the target machine (`via vault import <tmp-dir> --scope <scope> --yes`).
   4. Immediately shred/remove `<tmp-dir>` on both machines.
 - **Back up the identity key separately:** The identity file never lives in the same directory as the store. Lose it and your encrypted vault cannot be decrypted; store a backup in a password manager or offline encrypted medium separate from `local.json` (anyone holding both files can decrypt every secret).
-- *(Optional S3 provider)* If you configure an S3-compatible bucket (`via config set vault.provider s3`), only ciphertext is stored in the bucket (names remain visible); the identity key still stays strictly local and must be copied securely (`chmod 600`) to each authorized machine.
+- *(Optional S3 provider)* If you configure an S3-compatible bucket (`via config set vault.provider s3`), only ciphertext is stored in the bucket (names remain visible); the identity key still stays strictly local and must be copied securely to each authorized machine (`chmod 600` on macOS/Linux; on Windows keep it inside your user profile).
 
 ---
 
@@ -111,7 +122,7 @@ Use `${via://scope/name}` placeholders in a committed template file (`config.tpl
 via vault inject config.tpl config.yaml --scope dev
 ```
 
-- Output files are created **owner-only (`0600`)**.
+- Output files are created **owner-only** (`0600` on macOS/Linux; on Windows they take the access rules of the folder they are written to, so write them inside your user profile).
 - Any unresolved `${via://...}` reference fails immediately with an error rather than writing broken config.
 
 ---
@@ -134,9 +145,12 @@ Pasting into `via vault set`'s hidden prompt is safe (no echo, no shell history,
   # Desktop Linux (outside tmux):
   gnome-terminal -- bash -c 'via vault set <name> --scope <scope> -d "<what>"'
   ```
-- **Windows (Windows Terminal `wt` tab):**
+- **Windows (Windows Terminal `wt` tab):** use `pwsh` when PowerShell 7 is installed, else the built-in `powershell` (a clean Windows 11 has only that one):
   ```powershell
-  wt -w 0 new-tab --title "vault-set" -- pwsh -Command 'via vault set <name> --scope <scope> -d "<what>"'
+  $ps = if (Get-Command pwsh -ErrorAction SilentlyContinue) { "pwsh" } else { "powershell" }
+  wt -w 0 new-tab --title "vault-set" -- $ps -NoExit -Command 'via vault set <name> --scope <scope> -d "<what>"'
+  # Without Windows Terminal: a new PowerShell window
+  Start-Process $ps -ArgumentList '-NoExit','-Command','via vault set <name> --scope <scope> -d "<what>"'
   ```
 
 ### Step 2: Use the Secret Without Exposing It
@@ -148,11 +162,22 @@ Once the owner finishes entering the secret:
 ### End-to-End Example (Relay Enrolment Invite)
 
 ```bash
+# macOS / Linux
 # 1. Open a separate terminal window so the owner pastes into the hidden prompt (macOS example):
 osascript -e 'tell application "Terminal" to do script "via vault set nas-relay-invite --scope mac -d \"NAS relay enrolment link\""'
 
 # 2. After the owner saves it, enrol directly without exposing the token in chat or stdout:
 via relay add "$(via vault get nas-relay-invite --scope mac)"
+```
+
+```powershell
+# Windows
+# 1. Open a separate window for the hidden prompt:
+$ps = if (Get-Command pwsh -ErrorAction SilentlyContinue) { "pwsh" } else { "powershell" }
+wt -w 0 new-tab --title "vault-set" -- $ps -NoExit -Command 'via vault set nas-relay-invite --scope win -d "NAS relay enrolment link"'
+
+# 2. After the owner saves it, enrol without printing the token:
+via relay add (via vault get nas-relay-invite --scope win)
 ```
 
 ---
