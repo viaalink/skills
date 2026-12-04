@@ -30,11 +30,11 @@
 1. **OS template default:** Checkout defaults to `AlmaLinux 10`. Switch `VPS OS Template` to **Ubuntu 24** (confirmed available in checkout) so standard Docker Engine + UFW bootstrap scripts apply cleanly.
 2. **SSH public key checkout gotcha (`SSH Public Key value is not valid`):** The WHMCS checkout validator only expects legacy `ssh-rsa` keys and rejects modern `ssh-ed25519` public keys. Because the `SSH Public Key` field is optional (no `*`), **leave it blank during checkout**, use a strong `via vault`-backed root password to finish provisioning, then install your Ed25519 key into `/root/.ssh/authorized_keys` on first boot and set `PasswordAuthentication no`. Set a clean FQDN hostname (for example `relay-za-jnb.example.com`).
 3. **Mandatory 2FA & Peach Payments flow:** Right after order creation, the WHMCS portal logs you in and enforces mandatory Two-Factor Authentication (`Security Settings -> Click here to Enable`) before letting you access the unpaid prorated invoice (`Billing -> My Invoices`, paid via Peach Payments debit/credit; no setup fee observed). Once paid, the VPS IP appears under `Services -> My Services` within a few minutes.
-4. **Zero-leak root password & SSH key workflow (`via vault`):** Never store the checkout root password in plain text, notes, or chat. Generate and save it directly into `via vault` while copying it to your local clipboard for checkout:
+4. **Zero-leak root password & SSH key workflow (`via vault`):** Never store or echo the checkout root password in plain text, notes, terminal logs, or chat. Generate and save it directly into `via vault` in your own terminal while copying it to your local clipboard for checkout:
    ```bash
    PW=$(openssl rand -base64 32 | tr -dc 'A-Za-z0-9@#%_-' | head -c 24) \
      && printf '%s' "$PW" | via vault set absolute-hosting-root-pw --scope relay-providers --stdin \
-     && printf '%s' "$PW" | xclip -selection clipboard && echo "$PW" && unset PW
+     && printf '%s' "$PW" | xclip -selection clipboard && unset PW
    ```
    Copy your dedicated Ed25519 public key into the checkout `SSH Public Key` box the same way:
    ```bash

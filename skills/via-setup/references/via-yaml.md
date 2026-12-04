@@ -52,12 +52,19 @@ tunnel:
   publishPreferred: true
 ```
 
-## Validate & Apply
+## Validate First, Then Apply After Confirmation
 
-```bash
-via config validate
-via net apply --caddy --tunnel
-via net urls
-```
+1. Validate config syntax and schema (read-only):
+   ```bash
+   via config validate
+   ```
+2. Review the `via.yaml` diff with the user and confirm which ports will be published (`public: true`).
+3. Only after explicit user confirmation, apply routes and verify URLs:
+   ```bash
+   via net apply --caddy --tunnel
+   via net urls
+   ```
 
-Store secrets in `via vault` or untracked `.env` files — never hardcode tokens or API keys in `via.yaml`.
+Because routing is driven by source-controlled `via.yaml`, edits are reversible by restoring the previous config and re-applying.
+
+Store secrets in `via vault` (see the `via-vault` skill) or untracked `.env` files — never hardcode tokens or API keys in `via.yaml`.

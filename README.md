@@ -44,10 +44,11 @@ Installs into `~/.claude/skills`, `~/.agents/skills`, `~/.cursor/skills`, `~/.co
 
 | Skill | Purpose | Trigger Examples |
 | :--- | :--- | :--- |
-| **`via`** | Smart router for all Viaalink requests | *"Expose my app"*, *"Set up Viaalink in this repo"*, *"Host my own relay"* |
-| **`via-expose`** | One-shot HTTPS sharing for local ports, folders & web terminals | *"Share port 3000 as demo"*, *"Give me a browser terminal URL"* |
+| **`via`** | Read-only smart router for all Viaalink requests | *"Expose my app"*, *"Set up Viaalink in this repo"*, *"Store a secret in via vault"*, *"Host my own relay"* |
+| **`via-expose`** | One-shot HTTPS sharing for local ports, folders & web terminals (with confirmation) | *"Share port 3000 as demo"*, *"Give me a browser terminal URL"* |
 | **`via-setup`** | Durable `via.yaml` & `net.manifest.yaml` project config | *"Make this multi-service routing repeatable for the team"* |
-| **`via-relay`** | Self-hosted Viaalink Relay, hardened rolling upgrades & OTLP Grafana monitoring | *"Deploy Viaalink Relay on Docker"*, *"Upgrade my relay fleet safely"*, *"Connect Relay to Grafana & Loki"* |
+| **`via-vault`** | Encrypted per-machine secrets (`via vault` scopes, `run`, `inject`, `import`/`export`) | *"Store my API key in via vault"*, *"Run my app with `.env.vault`"* |
+| **`via-relay`** | Self-hosted Viaalink Relay (digest-pinned Compose, operator-confirmed rolling upgrades & OTLP Grafana monitoring) | *"Draft a Viaalink Relay Compose config"*, *"Plan a safe rolling upgrade"*, *"Connect Relay to Grafana & Loki"* |
 
 ## Verification Gate (Automated CI)
 
@@ -55,4 +56,4 @@ Every release runs `./scripts/verify-skills.sh`:
 - Every `via` subcommand validated against live `via help --all`.
 - All skill reference links verified on disk.
 - Every `SKILL.md` kept concise (`<= 65` lines) for minimal AI context overhead; durable specs live in `references/`.
-- Automated linting for clean, copy-pasteable example configs.
+- Security hygiene checks: zero inline relay enrolment tokens (`via relay add '<...>'`), digest-pinned container image references (`@sha256:`), and zero leaked secrets or internal hostnames.

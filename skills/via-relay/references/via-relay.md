@@ -14,14 +14,22 @@ Use this reference to self-host, harden, rolling-upgrade, and monitor **Viaalink
 - Open ports: `80/tcp` (ACME / discovery), `443/tcp` (HTTPS & WebSockets via Caddy), `8443/tcp` (SSH reverse tunnels), and for multi-instance meshes `6222/tcp` (internal NATS mTLS) + `6223/tcp` (Direct-Fiber TLS 1.3 mTLS cross-node proxy) over WireGuard or private VPC.
 - Docker Engine + Docker Compose v2.
 
-## 2. Production Docker Compose (Public Image)
+## 2. Production Docker Compose (Digest-Pinned Public Images)
 
-Pin an explicit release tag from `docker.io/viaalink/viaalink-relay:<version>` (never bind-mount unpinned binaries in production without keeping a rollback copy):
+> **Dependency verification:** Before deploying or upgrading, verify the target release and its checksums at `https://github.com/viaalink/relay/releases` (`sha256sum -c checksums.txt` for standalone binaries), and inspect the exact OCI manifest digest with `docker buildx imagetools inspect` so every `image:` line is pinned to an immutable `@sha256:<digest>` (never `:latest` or an unverified mutable tag).
+>
+> **Operator confirmation:** Draft and review `compose.yaml` and `Caddyfile` first; require explicit operator confirmation (or let the operator execute the commands directly on the host) before starting, stopping, or recreating containers.
+
+```bash
+# Resolve and verify immutable image digests before editing compose.yaml
+docker buildx imagetools inspect docker.io/viaalink/viaalink-relay:1.42.0
+docker buildx imagetools inspect caddy:2-alpine
+```
 
 ```yaml
 services:
   relay:
-    image: docker.io/viaalink/viaalink-relay:1.42.0
+    image: docker.io/viaalink/viaalink-relay:1.42.0@sha256:<verified-relay-digest>
     container_name: viaalink-relay
     network_mode: host
     restart: unless-stopped
@@ -36,7 +44,7 @@ services:
     # without assuming wget/curl inside the minimal Relay container image.
 
   caddy:
-    image: caddy:2-alpine
+    image: caddy:2-alpine@sha256:<verified-caddy-digest>
     container_name: viaalink-caddy
     network_mode: host
     restart: unless-stopped
@@ -48,12 +56,16 @@ services:
       - ./caddy-config:/config
 ```
 
-After boot, enrol each developer machine with pinned host keys:
+### Enrolling Developer Machines (Human-Only Step)
+
+A relay enrolment link carries a secret setup token and pinned host keys. **Never paste the enrolment link into agent chat or let an AI agent execute `via relay add` with the token in context.** Instead, the human user runs enrolment interactively in their own local terminal:
 
 ```bash
-via relay add '<enrolment-link>'
-via expose 3000 myapp
+# Run directly by the user in their own terminal (not via an AI agent)
+via relay add
 ```
+
+After enrolment completes, verify read-only status with `via relay list` before opening tunnels with `via expose` (see the `via-expose` skill).
 
 ---
 
@@ -97,15 +109,17 @@ example.com, *.example.com {
 - **HTTP/HTTPS visitors (`:443`) for tunnels homed on other mesh nodes:** True zero-downtime — `viaalink-caddy` stays running uninterrupted and fails over requests to healthy mesh peers in milliseconds.
 - **SSH tunnel clients (`:8443`) & in-flight WebSockets homed on the restarting node:** Because Relay binds `:8443` directly on host networking, active SSH tunnel sessions and open WebSockets on the restarting node disconnect and automatically reconnect (to a peer or back once the node returns). Upgrade one node at a time during low-churn windows, optionally drain GeoDNS first, and set `stop_grace_period: 60s`.
 
-### Step-by-Step Rolling Upgrade (Strictly 1 Node at a Time)
+### Step-by-Step Rolling Upgrade (Operator-Confirmed, Strictly 1 Node at a Time)
 
-1. **Record rollback target & Caddy start time:**
+> Review the target version, verified `@sha256:<digest>` (or verified binary checksum from `https://github.com/viaalink/relay/releases`), and rollback plan with the operator before running any restart command.
+
+1. **Record rollback target & Caddy start time (read-only + backup):**
    ```bash
    CADDY_BEFORE=$(docker inspect -f '{{.State.StartedAt}}' viaalink-caddy)
-   # Image deployment: note previous pinned tag, then bump `image: docker.io/viaalink/viaalink-relay:<new-version>` in compose.yaml
-   # Staged binary deployment: cp -a /opt/viaalink-relay/bin/viaalink-relay /opt/viaalink-relay/bin/viaalink-relay.prev
+   # Image deployment: record the current `@sha256:<prev-digest>`, then update `image:` in compose.yaml to the verified `@sha256:<new-digest>`
+   # Staged binary deployment: verify `sha256sum -c checksums.txt`, then `cp -a /opt/viaalink-relay/bin/viaalink-relay /opt/viaalink-relay/bin/viaalink-relay.prev`
    ```
-2. **Pull bumped image (or install binary) and recreate ONLY `relay` (never `caddy`):**
+2. **Pull verified image (or stage verified binary) and recreate ONLY `relay` (never `caddy`) after operator confirmation:**
    ```bash
    docker compose pull relay
    docker compose up -d --force-recreate --no-deps relay
@@ -116,7 +130,7 @@ example.com, *.example.com {
    - An untouched peer continues returning `HTTP 200`.
 
 ### One-Command Rollback
-- **Image deployment:** revert `image:` tag in `compose.yaml` and run `docker compose up -d --force-recreate --no-deps relay`.
+- **Image deployment:** restore the previous `@sha256:<prev-digest>` in `compose.yaml` and run `docker compose up -d --force-recreate --no-deps relay`.
 - **Staged binary deployment:**
   ```bash
   cp -a /opt/viaalink-relay/bin/viaalink-relay.prev /opt/viaalink-relay/bin/viaalink-relay && \
@@ -134,9 +148,11 @@ Never route a Relay installation's OTLP telemetry through the same Relay being m
 
 ### Relay `config.yml` Keys
 
+Inject `otlp-headers` out-of-band (for example via `via vault inject` into a `chmod 600` config file) — never commit credentials or paste them into chat:
+
 ```yaml
 otlp-endpoint: "https://otlp.monitoring.example.com"  # Relay appends /v1/logs and /v1/metrics
-otlp-headers: "Authorization=Basic <base64>"          # Auto-masked as [REDACTED] in audit logs
+otlp-headers: "${via://monitoring/otlp-auth-header}"  # Rendered locally via `via vault inject`; auto-masked as [REDACTED] in audit logs
 otlp-logs-enabled: true
 otlp-metrics-enabled: true
 otlp-export-interval: "15s"
@@ -150,7 +166,7 @@ otlp-export-interval: "15s"
 
 ### Quick Local Stack (Grafana LGTM + `via expose`)
 
-> **Security:** Bind ports strictly to `127.0.0.1` and never expose Grafana LGTM directly on `0.0.0.0` when anonymous Admin auth is enabled — rely on `via expose --auth=basic` on a **separate** management relay for authentication. Pin a specific `grafana/otel-lgtm:<tag>` in repeatable setups.
+> **Security:** Bind ports strictly to `127.0.0.1` and never expose Grafana LGTM directly on `0.0.0.0` when anonymous Admin auth is enabled — rely on `via expose --auth=basic` on a **separate** management relay for authentication. Pin `grafana/otel-lgtm` by immutable `@sha256:<digest>` (resolve via `docker buildx imagetools inspect grafana/otel-lgtm:0.11.4`) and require user confirmation before starting containers or tunnels.
 
 ```bash
 docker run -d --name viaalink-relay-lgtm \
@@ -159,7 +175,7 @@ docker run -d --name viaalink-relay-lgtm \
   -e GF_AUTH_BASIC_ENABLED=false \
   -e GF_AUTH_ANONYMOUS_ENABLED=true \
   -e GF_AUTH_ANONYMOUS_ORG_ROLE=Admin \
-  grafana/otel-lgtm:0.11.4
+  grafana/otel-lgtm:0.11.4@sha256:<verified-lgtm-digest>
 
 via expose 3410 relay-grafana --server <separate-management-relay> --auth=basic
 via expose 14318 relay-otlp   --server <separate-management-relay> --auth=basic
